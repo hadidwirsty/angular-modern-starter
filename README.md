@@ -9,15 +9,14 @@
     <strong>Jasmine &amp; Karma</strong>.
   </p>
 
-  <p>
-    <a href="https://angular.dev/"><img src="https://img.shields.io/badge/Angular-22.3-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular 22.3" /></a>
-    <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-6.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 6.0" /></a>
-    <a href="https://material.angular.dev/"><img src="https://img.shields.io/badge/Angular_Material-22-3F51B5?style=for-the-badge&logo=angular&logoColor=white" alt="Angular Material 22" /></a>
-    <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" /></a>
-    <a href="https://rxjs.dev/"><img src="https://img.shields.io/badge/RxJS-7.8-B7178C?style=for-the-badge&logo=reactivex&logoColor=white" alt="RxJS 7.8" /></a>
-    <a href="https://jasmine.github.io/"><img src="https://img.shields.io/badge/Jasmine_%26_Karma-Tested-8A4182?style=for-the-badge&logo=jasmine&logoColor=white" alt="Jasmine & Karma" /></a>
-    <a href="https://prettier.io/"><img src="https://img.shields.io/badge/Prettier-Formatted-F7B93E?style=for-the-badge&logo=prettier&logoColor=black" alt="Prettier" /></a>
-  </p>
+[![Angular 22.3](https://img.shields.io/badge/Angular-22.3-DD0031?style=for-the-badge&logo=angular&logoColor=white)](https://angular.dev/)
+[![TypeScript 6.0](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Angular Material 22](https://img.shields.io/badge/Angular_Material-22-3F51B5?style=for-the-badge&logo=materialdesign&logoColor=white)](https://material.angular.dev/)
+[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![RxJS 7.8](https://img.shields.io/badge/RxJS-7.8-B7178C?style=for-the-badge&logo=reactivex&logoColor=white)](https://rxjs.dev/)
+[![Jasmine & Karma](https://img.shields.io/badge/Jasmine-Karma-8A4182?style=for-the-badge&logo=jasmine&logoColor=white)](https://jasmine.github.io/)
+[![Prettier](https://img.shields.io/badge/Prettier-Formatted-F7B93E?style=for-the-badge&logo=prettier&logoColor=black)](https://prettier.io/)
+
 </div>
 
 ---
