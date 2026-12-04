@@ -45,6 +45,9 @@
       }
       <span class="text-base font-semibold">Portal Operasional Asuransi</span>
       <span class="flex-1"></span>
+      @if (currentUser(); as user) {
+        <span class="mr-3 hidden text-sm text-slate-600 sm:inline">{{ user.name }}</span>
+      }
       <button mat-stroked-button type="button" (click)="logout()">
         <mat-icon>logout</mat-icon>
         <span>Keluar</span>

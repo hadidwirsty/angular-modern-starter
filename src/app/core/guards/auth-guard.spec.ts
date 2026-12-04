@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
@@ -20,11 +21,16 @@ describe('authGuard', () => {
   let router: Router;
 
   beforeEach(() => {
+    sessionStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideRouter([])],
+      providers: [provideHttpClient(), provideRouter([])],
     });
     authService = TestBed.inject(AuthService);
     router = TestBed.inject(Router);
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
   });
 
   it('allows activation when user is authenticated', () => {

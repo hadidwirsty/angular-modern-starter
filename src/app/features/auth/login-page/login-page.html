@@ -8,8 +8,14 @@
       </div>
     </div>
 
-    <button mat-flat-button type="button" class="w-full" (click)="signInDemo()">
-      Masuk ke Portal
+    <button
+      mat-flat-button
+      type="button"
+      class="w-full"
+      [disabled]="isSubmitting()"
+      (click)="signInDemo()"
+    >
+      {{ isSubmitting() ? 'Memproses...' : 'Masuk ke Portal' }}
     </button>
   </mat-card>
 </div>

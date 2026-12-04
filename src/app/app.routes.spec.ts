@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -11,9 +12,16 @@ describe('App routes', () => {
   let authService: AuthService;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideRouter(routes)],
+    });
     authService = TestBed.inject(AuthService);
     harness = await RouterTestingHarness.create();
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
   });
 
   it('redirects unauthenticated users to login with returnUrl', async () => {

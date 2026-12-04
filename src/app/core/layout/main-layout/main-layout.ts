@@ -37,6 +37,8 @@ export class MainLayout {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
+  protected readonly currentUser = this.authService.currentUser;
+
   protected readonly isMobile = toSignal(
     this.breakpointObserver.observe('(max-width: 1023px)').pipe(map((state) => state.matches)),
     { initialValue: false },
