@@ -136,7 +136,7 @@ src/
 ## Development Roadmap
 
 - [x] **Fase 1:** Inisialisasi Angular 22.3 (Standalone + Zoneless), Angular Material 3 + Tailwind CSS v4, kerangka Clean Architecture (`core/`, `shared/`, `features/`), Environment config, dan Prettier formatter.
-- [ ] **Fase 2:** Routing modern dengan Lazy Loading, App Shell responsif, dan Functional Route Guards (`CanActivateFn`).
+- [x] **Fase 2:** Routing modern dengan Lazy Loading, App Shell responsif, dan Functional Route Guards (`CanActivateFn`).
 - [ ] **Fase 3:** Integrasi REST API (`HttpClient`), Functional HTTP Interceptors (`HttpInterceptorFn`), autentikasi token JWT, dan _basic secure coding_.
 - [ ] **Fase 4:** Manajemen state reaktif menggunakan Angular Signals (`signal`, `computed`, `toSignal`) + RxJS.
 - [ ] **Fase 5:** Reactive Forms dengan validasi bisnis asuransi & UI responsif penuh.
