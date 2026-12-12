@@ -1,1 +1,199 @@
-<p>claim-list-page works!</p>
+<section class="space-y-5">
+  <header class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="m-0 text-xl font-semibold text-slate-900 sm:text-2xl">Pelacakan Klaim</h1>
+      <p class="m-0 mt-1 text-sm text-slate-700">
+        Tinjau pengajuan klaim polis, nilai tuntutan, dan progres evaluasi klaim.
+      </p>
+    </div>
+    @if (!isLoading() && !errorMessage()) {
+      <p class="m-0 text-sm font-medium text-slate-700">Total: {{ totalItems() }} klaim</p>
+    }
+  </header>
+
+  <mat-card class="border border-slate-200 p-4 shadow-none!">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <mat-form-field appearance="outline" class="lg:col-span-2">
+        <mat-label>Cari nomor klaim, nomor polis, atau nama pengaju</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input
+          matInput
+          type="search"
+          [value]="searchTerm()"
+          (input)="onSearchChange($any($event.target).value)"
+          placeholder="Contoh: CLM-2026 atau Siti"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Status Klaim</mat-label>
+        <mat-select
+          [value]="selectedStatus()"
+          (valueChange)="onStatusChange($event)"
+          aria-label="Filter status klaim"
+        >
+          @for (option of statusOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (hasActiveFilters()) {
+      <div class="mt-2 flex justify-end">
+        <button mat-button type="button" class="min-h-11" (click)="resetFilters()">
+          <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+          <span>Atur Ulang Filter</span>
+        </button>
+      </div>
+    }
+  </mat-card>
+
+  @if (isLoading()) {
+    <mat-card
+      class="space-y-3 border border-slate-200 p-4 shadow-none!"
+      role="status"
+      aria-busy="true"
+      aria-label="Memuat daftar klaim"
+    >
+      <p class="m-0 text-sm font-medium text-slate-700">Memuat daftar klaim asuransi...</p>
+      @for (_ of [1, 2, 3]; track $index) {
+        <div class="h-12 animate-pulse rounded-lg bg-slate-200"></div>
+      }
+    </mat-card>
+  } @else if (errorMessage(); as err) {
+    <mat-card class="border border-rose-200 bg-rose-50 p-6 text-center shadow-none!" role="alert">
+      <mat-icon class="mx-auto text-rose-700" aria-hidden="true">error_outline</mat-icon>
+      <p class="mt-2 mb-4 text-sm font-medium text-rose-900">{{ err }}</p>
+      <div>
+        <button mat-stroked-button type="button" class="min-h-11" (click)="retry()">
+          Coba Lagi
+        </button>
+      </div>
+    </mat-card>
+  } @else if (claims().length === 0) {
+    <mat-card class="border border-slate-200 p-8 text-center shadow-none!" role="status">
+      <mat-icon class="mx-auto text-slate-500" aria-hidden="true">assignment_turned_in</mat-icon>
+      <h2 class="mt-2 mb-1 text-base font-semibold text-slate-900">
+        {{ hasActiveFilters() ? 'Tidak ada klaim yang cocok' : 'Belum ada pengajuan klaim' }}
+      </h2>
+      <p class="m-0 text-sm text-slate-700">
+        {{
+          hasActiveFilters()
+            ? 'Ubah kata kunci pencarian atau atur ulang filter untuk melihat seluruh klaim.'
+            : 'Muat ulang daftar untuk memeriksa pengajuan klaim terbaru.'
+        }}
+      </p>
+      <div class="mt-4">
+        @if (hasActiveFilters()) {
+          <button mat-flat-button type="button" class="min-h-11" (click)="resetFilters()">
+            Atur Ulang Filter
+          </button>
+        } @else {
+          <button mat-stroked-button type="button" class="min-h-11" (click)="retry()">
+            Muat Ulang Data
+          </button>
+        }
+      </div>
+    </mat-card>
+  } @else {
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
+      @for (claim of claims(); track claim.id) {
+        <mat-card class="border border-slate-200 p-4 shadow-none!">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="m-0 text-xs font-medium text-slate-600">
+                {{ claim.claimNumber }} · {{ claim.policyNumber }}
+              </p>
+              <p class="m-0 mt-0.5 truncate text-sm font-semibold text-slate-900">
+                {{ claim.claimantName }}
+              </p>
+            </div>
+            <app-status-badge
+              [label]="getStatusMeta(claim.status).label"
+              [tone]="getStatusMeta(claim.status).tone"
+            />
+          </div>
+          <p class="m-0 mt-2 text-xs text-slate-700">{{ claim.description }}</p>
+          <div
+            class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs"
+          >
+            <span class="text-slate-600">Kejadian: {{ claim.incidentDate }}</span>
+            <span class="font-semibold text-slate-900 tabular-nums">
+              {{ claim.claimedAmount | currencyIdr }}
+            </span>
+          </div>
+        </mat-card>
+      }
+    </div>
+
+    <mat-card class="hidden overflow-hidden border border-slate-200 shadow-none! lg:block">
+      <table mat-table [dataSource]="claims()" class="w-full">
+        <ng-container matColumnDef="claimNumber">
+          <th mat-header-cell *matHeaderCellDef>Nomor Klaim</th>
+          <td mat-cell *matCellDef="let claim" class="font-medium text-slate-900">
+            {{ claim.claimNumber }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="policyNumber">
+          <th mat-header-cell *matHeaderCellDef>Nomor Polis</th>
+          <td mat-cell *matCellDef="let claim">{{ claim.policyNumber }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="claimantName">
+          <th mat-header-cell *matHeaderCellDef>Pengaju &amp; Keterangan</th>
+          <td mat-cell *matCellDef="let claim">
+            <p class="m-0 font-medium text-slate-900">{{ claim.claimantName }}</p>
+            <p class="m-0 text-xs text-slate-600">{{ claim.description }}</p>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="incidentDate">
+          <th mat-header-cell *matHeaderCellDef>Tanggal Kejadian</th>
+          <td mat-cell *matCellDef="let claim" class="tabular-nums">{{ claim.incidentDate }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="claimedAmount">
+          <th mat-header-cell *matHeaderCellDef>Nilai Klaim</th>
+          <td mat-cell *matCellDef="let claim" class="font-medium tabular-nums">
+            {{ claim.claimedAmount | currencyIdr }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let claim">
+            <app-status-badge
+              [label]="getStatusMeta(claim.status).label"
+              [tone]="getStatusMeta(claim.status).tone"
+            />
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+
+      <mat-paginator
+        [length]="totalItems()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[5, 10]"
+        (page)="onPageChange($event)"
+        aria-label="Navigasi halaman daftar klaim"
+      />
+    </mat-card>
+
+    <div class="lg:hidden">
+      <mat-paginator
+        [length]="totalItems()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[5, 10]"
+        (page)="onPageChange($event)"
+        aria-label="Navigasi halaman daftar klaim"
+      />
+    </div>
+  }
+</section>
