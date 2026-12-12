@@ -1,1 +1,203 @@
-<p>policy-list-page works!</p>
+<section class="space-y-5">
+  <header class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="m-0 text-xl font-semibold text-slate-900 sm:text-2xl">Daftar Polis Asuransi</h1>
+      <p class="m-0 mt-1 text-sm text-slate-700">
+        Pantau status polis aktif, jenis pertanggungan, dan premi tahunan pemegang polis.
+      </p>
+    </div>
+    @if (!isLoading() && !errorMessage()) {
+      <p class="m-0 text-sm font-medium text-slate-700">Total: {{ totalItems() }} polis</p>
+    }
+  </header>
+
+  <mat-card class="border border-slate-200 p-4 shadow-none!">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <mat-form-field appearance="outline" class="sm:col-span-2">
+        <mat-label>Cari nomor polis atau pemegang polis</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input
+          matInput
+          type="search"
+          [value]="searchTerm()"
+          (input)="onSearchChange($any($event.target).value)"
+          placeholder="Contoh: POL-2026 atau Nusantara"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Status Polis</mat-label>
+        <mat-select
+          [value]="selectedStatus()"
+          (valueChange)="onStatusChange($event)"
+          aria-label="Filter status polis"
+        >
+          @for (option of statusOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Jenis Produk</mat-label>
+        <mat-select
+          [value]="selectedType()"
+          (valueChange)="onTypeChange($event)"
+          aria-label="Filter jenis produk"
+        >
+          @for (option of typeOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (hasActiveFilters()) {
+      <div class="mt-2 flex justify-end">
+        <button mat-button type="button" class="min-h-11" (click)="resetFilters()">
+          <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+          <span>Atur Ulang Filter</span>
+        </button>
+      </div>
+    }
+  </mat-card>
+
+  @if (isLoading()) {
+    <mat-card
+      class="space-y-3 border border-slate-200 p-4 shadow-none!"
+      role="status"
+      aria-busy="true"
+      aria-label="Memuat daftar polis asuransi"
+    >
+      <p class="m-0 text-sm font-medium text-slate-700">Memuat daftar polis asuransi...</p>
+      @for (_ of [1, 2, 3]; track $index) {
+        <div class="h-12 animate-pulse rounded-lg bg-slate-200"></div>
+      }
+    </mat-card>
+  } @else if (errorMessage(); as err) {
+    <mat-card class="border border-rose-200 bg-rose-50 p-6 text-center shadow-none!" role="alert">
+      <mat-icon class="mx-auto text-rose-700" aria-hidden="true">error_outline</mat-icon>
+      <p class="mt-2 mb-4 text-sm font-medium text-rose-900">{{ err }}</p>
+      <div>
+        <button mat-stroked-button type="button" class="min-h-11" (click)="retry()">
+          Coba Lagi
+        </button>
+      </div>
+    </mat-card>
+  } @else if (policies().length === 0) {
+    <mat-card class="border border-slate-200 p-8 text-center shadow-none!" role="status">
+      <mat-icon class="mx-auto text-slate-500" aria-hidden="true">description</mat-icon>
+      <h2 class="mt-2 mb-1 text-base font-semibold text-slate-900">
+        {{ hasActiveFilters() ? 'Tidak ada polis yang cocok' : 'Belum ada polis terdaftar' }}
+      </h2>
+      <p class="m-0 text-sm text-slate-700">
+        {{
+          hasActiveFilters()
+            ? 'Ubah kata kunci pencarian atau atur ulang filter untuk melihat seluruh polis.'
+            : 'Muat ulang daftar untuk memeriksa polis terbaru dari sistem.'
+        }}
+      </p>
+      <div class="mt-4">
+        @if (hasActiveFilters()) {
+          <button mat-flat-button type="button" class="min-h-11" (click)="resetFilters()">
+            Atur Ulang Filter
+          </button>
+        } @else {
+          <button mat-stroked-button type="button" class="min-h-11" (click)="retry()">
+            Muat Ulang Data
+          </button>
+        }
+      </div>
+    </mat-card>
+  } @else {
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
+      @for (policy of policies(); track policy.id) {
+        <mat-card class="border border-slate-200 p-4 shadow-none!">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="m-0 text-xs font-medium text-slate-600">{{ policy.policyNumber }}</p>
+              <p class="m-0 mt-0.5 truncate text-sm font-semibold text-slate-900">
+                {{ policy.holderName }}
+              </p>
+            </div>
+            <app-status-badge
+              [label]="getStatusMeta(policy.status).label"
+              [tone]="getStatusMeta(policy.status).tone"
+            />
+          </div>
+          <div
+            class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs"
+          >
+            <span class="text-slate-700">{{ getInsuranceTypeLabel(policy.insuranceType) }}</span>
+            <span class="font-semibold text-slate-900 tabular-nums">
+              {{ policy.annualPremium | currencyIdr }} / thn
+            </span>
+          </div>
+        </mat-card>
+      }
+    </div>
+
+    <mat-card class="hidden overflow-hidden border border-slate-200 shadow-none! lg:block">
+      <table mat-table [dataSource]="policies()" class="w-full">
+        <ng-container matColumnDef="policyNumber">
+          <th mat-header-cell *matHeaderCellDef>Nomor Polis</th>
+          <td mat-cell *matCellDef="let policy" class="font-medium text-slate-900">
+            {{ policy.policyNumber }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="holderName">
+          <th mat-header-cell *matHeaderCellDef>Pemegang Polis</th>
+          <td mat-cell *matCellDef="let policy">{{ policy.holderName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="insuranceType">
+          <th mat-header-cell *matHeaderCellDef>Produk</th>
+          <td mat-cell *matCellDef="let policy">
+            {{ getInsuranceTypeLabel(policy.insuranceType) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="annualPremium">
+          <th mat-header-cell *matHeaderCellDef>Premi Tahunan</th>
+          <td mat-cell *matCellDef="let policy" class="tabular-nums">
+            {{ policy.annualPremium | currencyIdr }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let policy">
+            <app-status-badge
+              [label]="getStatusMeta(policy.status).label"
+              [tone]="getStatusMeta(policy.status).tone"
+            />
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+
+      <mat-paginator
+        [length]="totalItems()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[5, 10]"
+        (page)="onPageChange($event)"
+        aria-label="Navigasi halaman daftar polis"
+      />
+    </mat-card>
+
+    <div class="lg:hidden">
+      <mat-paginator
+        [length]="totalItems()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[5, 10]"
+        (page)="onPageChange($event)"
+        aria-label="Navigasi halaman daftar polis"
+      />
+    </div>
+  }
+</section>

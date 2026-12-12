@@ -1,21 +1,91 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+
+import { PolicyService } from '../policy.service';
+
 import { PolicyListPage } from './policy-list-page';
 
+import type { PaginatedResponse } from '@core/models/pagination.model';
+import type { Policy } from '@core/models/policy.model';
+
 describe('PolicyListPage', () => {
-  let component: PolicyListPage;
-  let fixture: ComponentFixture<PolicyListPage>;
+  const samplePolicies: readonly Policy[] = [
+    {
+      id: 'pol-001',
+      policyNumber: 'POL-2026-0001',
+      holderName: 'PT Nusantara Logistik',
+      insuranceType: 'VEHICLE',
+      status: 'ACTIVE',
+      annualPremium: 18500000,
+      coverageAmount: 850000000,
+      effectiveDate: '2026-01-15',
+      expiryDate: '2027-01-15',
+    },
+  ];
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [PolicyListPage],
-    }).compileComponents();
+  let policyServiceSpy: jasmine.SpyObj<PolicyService>;
 
-    fixture = TestBed.createComponent(PolicyListPage);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+  beforeEach(() => {
+    policyServiceSpy = jasmine.createSpyObj<PolicyService>('PolicyService', ['getPolicies']);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  const createComponent = async (): Promise<ComponentFixture<PolicyListPage>> => {
+    await TestBed.configureTestingModule({
+      imports: [PolicyListPage],
+      providers: [{ provide: PolicyService, useValue: policyServiceSpy }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(PolicyListPage);
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return fixture;
+  };
+
+  it('renders policies returned by PolicyService', async () => {
+    const response: PaginatedResponse<Policy> = {
+      data: samplePolicies,
+      pagination: { page: 1, pageSize: 5, totalItems: 1, totalPages: 1 },
+    };
+    policyServiceSpy.getPolicies.and.returnValue(of(response));
+
+    const fixture = await createComponent();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+    expect(text).toContain('POL-2026-0001');
+    expect(text).toContain('PT Nusantara Logistik');
+    expect(text).toContain('Aktif');
+  });
+
+  it('renders empty state when no policies exist', async () => {
+    policyServiceSpy.getPolicies.and.returnValue(
+      of({ data: [], pagination: { page: 1, pageSize: 5, totalItems: 0, totalPages: 1 } }),
+    );
+
+    const fixture = await createComponent();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+    expect(text).toContain('Belum ada polis terdaftar');
+  });
+
+  it('renders error alert and retries on button click', async () => {
+    policyServiceSpy.getPolicies.and.returnValue(throwError(() => new Error('Network error')));
+
+    const fixture = await createComponent();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Gagal memuat daftar polis');
+
+    policyServiceSpy.getPolicies.and.returnValue(
+      of({
+        data: samplePolicies,
+        pagination: { page: 1, pageSize: 5, totalItems: 1, totalPages: 1 },
+      }),
+    );
+    (el.querySelector('[role="alert"] button') as HTMLButtonElement | null)?.click();
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    fixture.detectChanges();
+
+    expect(el.textContent).toContain('POL-2026-0001');
   });
 });
