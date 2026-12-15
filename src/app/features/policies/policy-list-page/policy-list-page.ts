@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -57,6 +58,7 @@ const INSURANCE_TYPE_LABELS: Record<InsuranceType, string> = {
     MatPaginatorModule,
     MatSelectModule,
     MatTableModule,
+    RouterLink,
     StatusBadge,
   ],
   templateUrl: './policy-list-page.html',

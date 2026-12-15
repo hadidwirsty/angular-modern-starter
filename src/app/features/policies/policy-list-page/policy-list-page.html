@@ -6,9 +6,15 @@
         Pantau status polis aktif, jenis pertanggungan, dan premi tahunan pemegang polis.
       </p>
     </div>
-    @if (!isLoading() && !errorMessage()) {
-      <p class="m-0 text-sm font-medium text-slate-700">Total: {{ totalItems() }} polis</p>
-    }
+    <div class="flex flex-wrap items-center gap-3">
+      @if (!isLoading() && !errorMessage()) {
+        <p class="m-0 text-sm font-medium text-slate-700">Total: {{ totalItems() }} polis</p>
+      }
+      <a mat-flat-button routerLink="/policies/new" class="min-h-11">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        <span>Terbitkan Polis</span>
+      </a>
+    </div>
   </header>
 
   <mat-card class="border border-slate-200 p-4 shadow-none!">
