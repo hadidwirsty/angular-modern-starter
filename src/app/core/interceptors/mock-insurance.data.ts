@@ -1,5 +1,5 @@
-import type { Claim } from '@core/models/claim.model';
-import type { Policy } from '@core/models/policy.model';
+import type { Claim, CreateClaimRequest } from '@core/models/claim.model';
+import type { CreatePolicyRequest, Policy } from '@core/models/policy.model';
 
 export const MOCK_POLICIES: readonly Policy[] = [
   {
@@ -116,3 +116,71 @@ export const MOCK_CLAIMS: readonly Claim[] = [
     description: 'Pengajuan melewati masa berlaku polis yang berakhir pada 1 April 2026.',
   },
 ];
+
+const INITIAL_POLICY_SEQUENCE = 6;
+const INITIAL_CLAIM_SEQUENCE = 105;
+
+let policyStore: Policy[] = [...MOCK_POLICIES];
+let claimStore: Claim[] = [...MOCK_CLAIMS];
+let nextPolicySequence = INITIAL_POLICY_SEQUENCE;
+let nextClaimSequence = INITIAL_CLAIM_SEQUENCE;
+
+export function getLocalTodayIso(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function getMockPolicies(): readonly Policy[] {
+  return policyStore;
+}
+
+export function addMockPolicy(payload: CreatePolicyRequest): Policy {
+  const year = payload.effectiveDate.slice(0, 4) || String(new Date().getFullYear());
+  const created: Policy = {
+    id: `pol-${String(policyStore.length + 1).padStart(3, '0')}`,
+    policyNumber: `POL-${year}-${String(nextPolicySequence++).padStart(4, '0')}`,
+    holderName: payload.holderName,
+    insuranceType: payload.insuranceType,
+    status: 'ACTIVE',
+    annualPremium: payload.annualPremium,
+    coverageAmount: payload.coverageAmount,
+    effectiveDate: payload.effectiveDate,
+    expiryDate: payload.expiryDate,
+  };
+
+  policyStore = [created, ...policyStore];
+  return created;
+}
+
+export function getMockClaims(): readonly Claim[] {
+  return claimStore;
+}
+
+export function addMockClaim(payload: CreateClaimRequest): Claim {
+  const submittedAt = getLocalTodayIso();
+  const year = submittedAt.slice(0, 4);
+  const created: Claim = {
+    id: `clm-${String(claimStore.length + 1).padStart(3, '0')}`,
+    claimNumber: `CLM-${year}-${String(nextClaimSequence++).padStart(4, '0')}`,
+    policyNumber: payload.policyNumber,
+    claimantName: payload.claimantName,
+    incidentDate: payload.incidentDate,
+    submittedAt,
+    claimedAmount: payload.claimedAmount,
+    status: 'SUBMITTED',
+    description: payload.description,
+  };
+
+  claimStore = [created, ...claimStore];
+  return created;
+}
+
+export function resetMockInsuranceStore(): void {
+  policyStore = [...MOCK_POLICIES];
+  claimStore = [...MOCK_CLAIMS];
+  nextPolicySequence = INITIAL_POLICY_SEQUENCE;
+  nextClaimSequence = INITIAL_CLAIM_SEQUENCE;
+}

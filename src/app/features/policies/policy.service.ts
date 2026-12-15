@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
 
 import type { PaginatedResponse } from '@core/models/pagination.model';
-import type { Policy, PolicyFilterParams } from '@core/models/policy.model';
+import type { CreatePolicyRequest, Policy, PolicyFilterParams } from '@core/models/policy.model';
 
 @Injectable({ providedIn: 'root' })
 export class PolicyService {
@@ -32,5 +32,9 @@ export class PolicyService {
     }
 
     return this.http.get<PaginatedResponse<Policy>>(this.endpoint, { params });
+  }
+
+  createPolicy(payload: CreatePolicyRequest): Observable<Policy> {
+    return this.http.post<Policy>(this.endpoint, payload);
   }
 }

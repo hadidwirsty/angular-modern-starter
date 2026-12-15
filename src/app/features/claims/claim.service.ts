@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '@env/environment';
 
-import type { Claim, ClaimFilterParams } from '@core/models/claim.model';
+import type { Claim, ClaimFilterParams, CreateClaimRequest } from '@core/models/claim.model';
 import type { PaginatedResponse } from '@core/models/pagination.model';
 
 @Injectable({ providedIn: 'root' })
@@ -29,5 +29,9 @@ export class ClaimService {
     }
 
     return this.http.get<PaginatedResponse<Claim>>(this.endpoint, { params });
+  }
+
+  createClaim(payload: CreateClaimRequest): Observable<Claim> {
+    return this.http.post<Claim>(this.endpoint, payload);
   }
 }
