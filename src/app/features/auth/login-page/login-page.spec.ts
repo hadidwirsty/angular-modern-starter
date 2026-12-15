@@ -1,7 +1,7 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { AuthService } from '@core/auth/auth.service';
 import { createDemoJwt, extractValidUser } from '@core/auth/jwt.util';
@@ -46,24 +46,80 @@ describe('LoginPage', () => {
     };
   };
 
+  const setInputValue = (
+    fixture: ComponentFixture<LoginPage>,
+    selector: string,
+    value: string,
+  ): void => {
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(selector);
+    if (!input) {
+      throw new Error(`Input not found: ${selector}`);
+    }
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  };
+
+  const submitForm = (fixture: ComponentFixture<LoginPage>): void => {
+    const submitButton = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    );
+    submitButton?.click();
+  };
+
   it('should create', async () => {
     const { component } = await createComponent();
 
     expect(component).toBeTruthy();
   });
 
-  it('signs in and navigates to a safe internal returnUrl', async () => {
+  it('does not call login when the form is invalid and shows validation errors', async () => {
+    const { fixture, authService } = await createComponent();
+    const loginSpy = spyOn(authService, 'login');
+
+    setInputValue(fixture, 'input[formControlName="email"]', 'bukan-email');
+    setInputValue(fixture, 'input[formControlName="password"]', '123');
+    submitForm(fixture);
+    await fixture.whenStable();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(loginSpy).not.toHaveBeenCalled();
+    expect(text).toContain('Format email tidak valid.');
+    expect(text).toContain('Kata sandi minimal 6 karakter.');
+  });
+
+  it('toggles password visibility when the suffix button is clicked', async () => {
+    const { fixture } = await createComponent();
+    const host = fixture.nativeElement as HTMLElement;
+    const passwordInput = host.querySelector<HTMLInputElement>('input[formControlName="password"]');
+    const toggleButton = host.querySelector<HTMLButtonElement>(
+      'button[aria-label="Tampilkan kata sandi"]',
+    );
+
+    expect(passwordInput?.type).toBe('password');
+
+    toggleButton?.click();
+    await fixture.whenStable();
+
+    expect(passwordInput?.type).toBe('text');
+  });
+
+  it('signs in with trimmed email and navigates to a safe internal returnUrl', async () => {
     const { fixture, authService, router } = await createComponent('/policies');
     const token = createDemoJwt();
-    spyOn(authService, 'login').and.returnValue(
+    const loginSpy = spyOn(authService, 'login').and.returnValue(
       of({ accessToken: token, user: extractValidUser(token)! }),
     );
     const navigateSpy = spyOn(router, 'navigateByUrl').and.resolveTo(true);
 
-    const button = (fixture.nativeElement as HTMLElement).querySelector('button');
-    button?.click();
+    setInputValue(fixture, 'input[formControlName="email"]', '  rina.pratama@asuransi.co.id  ');
+    setInputValue(fixture, 'input[formControlName="password"]', 'password123');
+    submitForm(fixture);
+    await fixture.whenStable();
 
-    expect(authService.login).toHaveBeenCalled();
+    expect(loginSpy).toHaveBeenCalledWith({
+      email: 'rina.pratama@asuransi.co.id',
+      password: 'password123',
+    });
     expect(navigateSpy).toHaveBeenCalledWith('/policies');
   });
 
@@ -76,11 +132,34 @@ describe('LoginPage', () => {
       );
       const navigateSpy = spyOn(router, 'navigateByUrl').and.resolveTo(true);
 
-      const button = (fixture.nativeElement as HTMLElement).querySelector('button');
-      button?.click();
+      setInputValue(fixture, 'input[formControlName="email"]', 'rina.pratama@asuransi.co.id');
+      setInputValue(fixture, 'input[formControlName="password"]', 'password123');
+      submitForm(fixture);
+      await fixture.whenStable();
 
       expect(authService.login).toHaveBeenCalled();
       expect(navigateSpy).toHaveBeenCalledWith('/dashboard');
     });
   }
+
+  it('displays server error alert when authentication fails with 401', async () => {
+    const { fixture, authService } = await createComponent();
+    spyOn(authService, 'login').and.returnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 401,
+            error: { statusCode: 401, message: 'Email atau kata sandi tidak valid.' },
+          }),
+      ),
+    );
+
+    setInputValue(fixture, 'input[formControlName="email"]', 'rina.pratama@asuransi.co.id');
+    setInputValue(fixture, 'input[formControlName="password"]', 'salah123');
+    submitForm(fixture);
+    await fixture.whenStable();
+
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain('Email atau kata sandi tidak valid.');
+  });
 });
