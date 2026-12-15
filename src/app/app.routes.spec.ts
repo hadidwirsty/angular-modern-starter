@@ -52,7 +52,9 @@ describe('App routes', () => {
   for (const [url, selector] of [
     ['/dashboard', 'app-dashboard-page'],
     ['/policies', 'app-policy-list-page'],
+    ['/policies/new', 'app-policy-create-page'],
     ['/claims', 'app-claim-list-page'],
+    ['/claims/new', 'app-claim-create-page'],
   ]) {
     it(`renders ${url} inside the main layout when authenticated`, async () => {
       authService.signIn();

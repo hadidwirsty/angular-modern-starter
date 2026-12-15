@@ -31,10 +31,26 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'policies/new',
+        title: 'Terbitkan Polis Baru — Portal Operasional Asuransi',
+        loadComponent: () =>
+          import('@features/policies/policy-create-page/policy-create-page').then(
+            (m) => m.PolicyCreatePage,
+          ),
+      },
+      {
         path: 'claims',
         title: 'Klaim — Portal Operasional Asuransi',
         loadComponent: () =>
           import('@features/claims/claim-list-page/claim-list-page').then((m) => m.ClaimListPage),
+      },
+      {
+        path: 'claims/new',
+        title: 'Ajukan Klaim Baru — Portal Operasional Asuransi',
+        loadComponent: () =>
+          import('@features/claims/claim-create-page/claim-create-page').then(
+            (m) => m.ClaimCreatePage,
+          ),
       },
     ],
   },

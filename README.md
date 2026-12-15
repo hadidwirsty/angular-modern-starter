@@ -139,7 +139,7 @@ src/
 - [x] **Fase 2:** Routing modern dengan Lazy Loading, App Shell responsif, dan Functional Route Guards (`CanActivateFn`).
 - [x] **Fase 3:** Integrasi REST API (`HttpClient`), Functional HTTP Interceptors (`HttpInterceptorFn`), autentikasi token JWT, dan _basic secure coding_.
 - [x] **Fase 4:** Manajemen state reaktif menggunakan Angular Signals (`signal`, `computed`, `toSignal`) + RxJS.
-- [ ] **Fase 5:** Reactive Forms dengan validasi bisnis asuransi & UI responsif penuh.
+- [x] **Fase 5:** Reactive Forms dengan validasi bisnis asuransi & UI responsif penuh.
 - [ ] **Fase 6:** Cakupan unit testing komprehensif (Service, Guard, Interceptor, Component) menggunakan Jasmine & Karma.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
