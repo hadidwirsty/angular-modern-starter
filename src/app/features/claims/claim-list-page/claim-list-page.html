@@ -6,9 +6,15 @@
         Tinjau pengajuan klaim polis, nilai tuntutan, dan progres evaluasi klaim.
       </p>
     </div>
-    @if (!isLoading() && !errorMessage()) {
-      <p class="m-0 text-sm font-medium text-slate-700">Total: {{ totalItems() }} klaim</p>
-    }
+    <div class="flex flex-wrap items-center gap-3">
+      @if (!isLoading() && !errorMessage()) {
+        <p class="m-0 text-sm font-medium text-slate-700">Total: {{ totalItems() }} klaim</p>
+      }
+      <a mat-flat-button routerLink="/claims/new" class="min-h-11">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        <span>Ajukan Klaim</span>
+      </a>
+    </div>
   </header>
 
   <mat-card class="border border-slate-200 p-4 shadow-none!">

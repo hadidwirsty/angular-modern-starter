@@ -1,0 +1,127 @@
+<section class="mx-auto max-w-3xl space-y-5">
+  <header>
+    <a
+      mat-button
+      routerLink="/claims"
+      class="mb-1 -ml-2 inline-flex min-h-11 items-center gap-1 text-slate-700"
+    >
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      <span>Kembali ke Daftar Klaim</span>
+    </a>
+    <h1 class="m-0 text-xl font-semibold text-slate-900 sm:text-2xl">Ajukan Klaim Baru</h1>
+    <p class="m-0 mt-1 text-sm text-slate-700">
+      Catat nomor polis terkait, tanggal kejadian, nilai tuntutan, dan kronologi klaim.
+    </p>
+  </header>
+
+  <mat-card class="border border-slate-200 bg-white p-5 shadow-none! sm:p-6">
+    @if (errorMessage(); as message) {
+      <div
+        role="alert"
+        aria-live="assertive"
+        class="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
+      >
+        <mat-icon class="mt-0.5 shrink-0 text-rose-700" aria-hidden="true">error_outline</mat-icon>
+        <span>{{ message }}</span>
+      </div>
+    }
+
+    <form [formGroup]="claimForm" (ngSubmit)="onSubmit()" novalidate class="space-y-4">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Nomor Polis</mat-label>
+          <input
+            matInput
+            type="text"
+            formControlName="policyNumber"
+            placeholder="Contoh: POL-2026-0001"
+          />
+          <mat-hint>Format: POL-YYYY-NNNN</mat-hint>
+          @if (claimForm.controls.policyNumber.hasError('required')) {
+            <mat-error>Nomor polis wajib diisi.</mat-error>
+          } @else if (claimForm.controls.policyNumber.hasError('pattern')) {
+            <mat-error>Gunakan format nomor polis seperti POL-2026-0001.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Nama Pengaju Klaim</mat-label>
+          <input
+            matInput
+            type="text"
+            formControlName="claimantName"
+            placeholder="Contoh: Siti Rahmawati"
+          />
+          @if (claimForm.controls.claimantName.hasError('required')) {
+            <mat-error>Nama pengaju klaim wajib diisi.</mat-error>
+          } @else if (claimForm.controls.claimantName.hasError('minlength')) {
+            <mat-error>Nama minimal 3 karakter.</mat-error>
+          } @else if (claimForm.controls.claimantName.hasError('maxlength')) {
+            <mat-error>Nama maksimal 120 karakter.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Tanggal Kejadian</mat-label>
+          <input matInput type="date" [max]="todayIso" formControlName="incidentDate" />
+          @if (claimForm.controls.incidentDate.hasError('required')) {
+            <mat-error>Tanggal kejadian wajib diisi.</mat-error>
+          } @else if (claimForm.controls.incidentDate.hasError('futureDate')) {
+            <mat-error>Tanggal kejadian tidak boleh di masa depan.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Nominal Klaim (IDR)</mat-label>
+          <input
+            matInput
+            type="number"
+            min="100000"
+            step="100000"
+            formControlName="claimedAmount"
+          />
+          <mat-hint>Minimal Rp 100.000</mat-hint>
+          @if (claimForm.controls.claimedAmount.hasError('required')) {
+            <mat-error>Nominal klaim wajib diisi.</mat-error>
+          } @else if (claimForm.controls.claimedAmount.hasError('min')) {
+            <mat-error>Nominal klaim minimal Rp 100.000.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full sm:col-span-2">
+          <mat-label>Kronologi / Deskripsi Kejadian</mat-label>
+          <textarea
+            matInput
+            rows="4"
+            formControlName="description"
+            placeholder="Jelaskan kronologi kejadian dan rincian kerugian secara singkat..."
+          ></textarea>
+          <mat-hint align="end">{{ claimForm.controls.description.value.length }}/500</mat-hint>
+          @if (claimForm.controls.description.hasError('required')) {
+            <mat-error>Deskripsi kejadian wajib diisi.</mat-error>
+          } @else if (claimForm.controls.description.hasError('minlength')) {
+            <mat-error>Deskripsi minimal 10 karakter.</mat-error>
+          } @else if (claimForm.controls.description.hasError('maxlength')) {
+            <mat-error>Deskripsi maksimal 500 karakter.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div
+        class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end"
+      >
+        <a mat-stroked-button routerLink="/claims" class="min-h-11">Batal</a>
+        <button mat-flat-button type="submit" class="min-h-11" [disabled]="isSubmitting()">
+          @if (isSubmitting()) {
+            <span class="inline-flex items-center justify-center gap-2">
+              <mat-spinner diameter="18" aria-hidden="true" />
+              <span>Mengirim Klaim...</span>
+            </span>
+          } @else {
+            <span>Ajukan Klaim</span>
+          }
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</section>

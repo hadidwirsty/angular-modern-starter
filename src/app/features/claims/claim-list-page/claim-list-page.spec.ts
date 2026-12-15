@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 
@@ -32,7 +33,7 @@ describe('ClaimListPage', () => {
   const createComponent = async (): Promise<ComponentFixture<ClaimListPage>> => {
     await TestBed.configureTestingModule({
       imports: [ClaimListPage],
-      providers: [{ provide: ClaimService, useValue: claimServiceSpy }],
+      providers: [provideRouter([]), { provide: ClaimService, useValue: claimServiceSpy }],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(ClaimListPage);
