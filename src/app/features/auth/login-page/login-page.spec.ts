@@ -1,10 +1,12 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 import { AuthService } from '@core/auth/auth.service';
 import { createDemoJwt, extractValidUser } from '@core/auth/jwt.util';
+
+import type { LoginResponse } from '@core/models/auth.model';
 
 import { LoginPage } from './login-page';
 
@@ -161,5 +163,45 @@ describe('LoginPage', () => {
 
     const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
     expect(alert?.textContent).toContain('Email atau kata sandi tidak valid.');
+  });
+
+  it('populates demo credentials and clears error on subsequent input', async () => {
+    const { fixture, authService } = await createComponent();
+    spyOn(authService, 'login').and.returnValue(throwError(() => new Error('Unexpected failure')));
+
+    const host = fixture.nativeElement as HTMLElement;
+    const demoButton = Array.from(host.querySelectorAll('button')).find((btn) =>
+      btn.textContent?.toLowerCase().includes('demo'),
+    );
+    expect(demoButton).toBeTruthy();
+
+    demoButton!.click();
+    await fixture.whenStable();
+
+    const emailInput = host.querySelector<HTMLInputElement>('input[formControlName="email"]');
+    expect(emailInput?.value).toBe('rina.pratama@asuransi.co.id');
+
+    submitForm(fixture);
+    await fixture.whenStable();
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('Gagal masuk ke portal.');
+
+    setInputValue(fixture, 'input[formControlName="email"]', 'baru@asuransi.co.id');
+    await fixture.whenStable();
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('prevents duplicate login submissions while a request is in flight', async () => {
+    const { fixture, authService } = await createComponent();
+    const pending$ = new Subject<LoginResponse>();
+    const loginSpy = spyOn(authService, 'login').and.returnValue(pending$);
+
+    setInputValue(fixture, 'input[formControlName="email"]', 'rina.pratama@asuransi.co.id');
+    setInputValue(fixture, 'input[formControlName="password"]', 'password123');
+    submitForm(fixture);
+    submitForm(fixture);
+    await fixture.whenStable();
+
+    expect(loginSpy).toHaveBeenCalledTimes(1);
+    pending$.complete();
   });
 });

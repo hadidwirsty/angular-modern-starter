@@ -89,4 +89,55 @@ describe('ClaimListPage', () => {
 
     expect(el.textContent).toContain('CLM-2026-0101');
   });
+
+  it('updates query filters, pagination, and resets filters back to defaults', async () => {
+    claimServiceSpy.getClaims.and.returnValue(
+      of({
+        data: sampleClaims,
+        pagination: { page: 1, pageSize: 5, totalItems: 10, totalPages: 2 },
+      }),
+    );
+
+    const fixture = await createComponent();
+    const instance = fixture.componentInstance as unknown as {
+      onSearchChange(value: string): void;
+      onStatusChange(status: 'IN_REVIEW' | 'ALL'): void;
+      onPageChange(event: { pageIndex: number; pageSize: number; length: number }): void;
+      resetFilters(): void;
+    };
+
+    instance.onSearchChange('Siti');
+    instance.onStatusChange('IN_REVIEW');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fixture.detectChanges();
+
+    expect(claimServiceSpy.getClaims).toHaveBeenCalledWith({
+      search: 'Siti',
+      status: 'IN_REVIEW',
+      page: 1,
+      pageSize: 5,
+    });
+
+    instance.onPageChange({ pageIndex: 1, pageSize: 10, length: 10 });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fixture.detectChanges();
+
+    expect(claimServiceSpy.getClaims).toHaveBeenCalledWith({
+      search: 'Siti',
+      status: 'IN_REVIEW',
+      page: 2,
+      pageSize: 10,
+    });
+
+    instance.resetFilters();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fixture.detectChanges();
+
+    expect(claimServiceSpy.getClaims).toHaveBeenCalledWith({
+      search: '',
+      status: 'ALL',
+      page: 1,
+      pageSize: 10,
+    });
+  });
 });

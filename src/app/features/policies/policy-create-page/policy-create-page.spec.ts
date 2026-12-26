@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideRouter, Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 import { PolicyService } from '../policy.service';
 
@@ -142,5 +142,32 @@ describe('PolicyCreatePage', () => {
 
     const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
     expect(alert?.textContent).toContain('Data penerbitan polis tidak valid.');
+  });
+
+  it('shows fallback error message on unexpected error and guards duplicate submits', async () => {
+    const fixture = await createComponent();
+    const pending$ = new Subject<Policy>();
+    policyServiceSpy.createPolicy.and.returnValue(pending$);
+
+    setInputValue(fixture, 'holderName', 'PT Sejahtera Logistik');
+    setInputValue(fixture, 'annualPremium', '5000000');
+    setInputValue(fixture, 'coverageAmount', '100000000');
+    setInputValue(fixture, 'effectiveDate', '2026-12-01');
+    setInputValue(fixture, 'expiryDate', '2027-12-01');
+
+    const submitButton = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    );
+    submitButton?.click();
+    submitButton?.click();
+    await fixture.whenStable();
+
+    expect(policyServiceSpy.createPolicy).toHaveBeenCalledTimes(1);
+
+    pending$.error(new Error('Unexpected'));
+    await fixture.whenStable();
+
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain('Gagal menerbitkan polis baru.');
   });
 });

@@ -89,4 +89,60 @@ describe('PolicyListPage', () => {
 
     expect(el.textContent).toContain('POL-2026-0001');
   });
+
+  it('updates query filters, pagination, and resets filters back to defaults', async () => {
+    policyServiceSpy.getPolicies.and.returnValue(
+      of({
+        data: samplePolicies,
+        pagination: { page: 1, pageSize: 5, totalItems: 12, totalPages: 3 },
+      }),
+    );
+
+    const fixture = await createComponent();
+    const instance = fixture.componentInstance as unknown as {
+      onSearchChange(value: string): void;
+      onStatusChange(status: 'ACTIVE' | 'ALL'): void;
+      onTypeChange(type: 'VEHICLE' | 'ALL'): void;
+      onPageChange(event: { pageIndex: number; pageSize: number; length: number }): void;
+      resetFilters(): void;
+    };
+
+    instance.onSearchChange('Nusantara');
+    instance.onStatusChange('ACTIVE');
+    instance.onTypeChange('VEHICLE');
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    fixture.detectChanges();
+
+    expect(policyServiceSpy.getPolicies).toHaveBeenCalledWith({
+      search: 'Nusantara',
+      status: 'ACTIVE',
+      insuranceType: 'VEHICLE',
+      page: 1,
+      pageSize: 5,
+    });
+
+    instance.onPageChange({ pageIndex: 1, pageSize: 10, length: 12 });
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    fixture.detectChanges();
+
+    expect(policyServiceSpy.getPolicies).toHaveBeenCalledWith({
+      search: 'Nusantara',
+      status: 'ACTIVE',
+      insuranceType: 'VEHICLE',
+      page: 2,
+      pageSize: 10,
+    });
+
+    instance.resetFilters();
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    fixture.detectChanges();
+
+    expect(policyServiceSpy.getPolicies).toHaveBeenCalledWith({
+      search: '',
+      status: 'ALL',
+      insuranceType: 'ALL',
+      page: 1,
+      pageSize: 10,
+    });
+  });
 });

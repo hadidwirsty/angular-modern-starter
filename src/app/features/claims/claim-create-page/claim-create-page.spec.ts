@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideRouter, Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 import { ClaimService } from '../claim.service';
 
@@ -153,5 +153,36 @@ describe('ClaimCreatePage', () => {
 
     const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
     expect(alert?.textContent).toContain('Data pengajuan klaim tidak valid.');
+  });
+
+  it('shows fallback error message on unexpected error and guards duplicate submits', async () => {
+    const fixture = await createComponent();
+    const pending$ = new Subject<Claim>();
+    claimServiceSpy.createClaim.and.returnValue(pending$);
+
+    setFieldValue(fixture, 'input[formControlName="policyNumber"]', 'POL-2026-0001');
+    setFieldValue(fixture, 'input[formControlName="claimantName"]', 'Budi Santoso');
+    setFieldValue(fixture, 'input[formControlName="incidentDate"]', '2026-12-01');
+    setFieldValue(fixture, 'input[formControlName="claimedAmount"]', '2500000');
+    setFieldValue(
+      fixture,
+      'textarea[formControlName="description"]',
+      'Perbaikan bumper belakang akibat benturan ringan.',
+    );
+
+    const submitButton = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    );
+    submitButton?.click();
+    submitButton?.click();
+    await fixture.whenStable();
+
+    expect(claimServiceSpy.createClaim).toHaveBeenCalledTimes(1);
+
+    pending$.error(new Error('Unexpected'));
+    await fixture.whenStable();
+
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain('Gagal mengajukan klaim baru.');
   });
 });
