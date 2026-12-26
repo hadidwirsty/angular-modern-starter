@@ -105,4 +105,47 @@ describe('errorInterceptor', () => {
     expect(snackBarSpy.open).toHaveBeenCalled();
     expect(capturedError?.status).toBe(403);
   });
+
+  it('shows connection error notification and rethrows on status 0', () => {
+    let capturedError: HttpErrorResponse | undefined;
+
+    http.get(`${environment.apiUrl}/policies`).subscribe({
+      error: (err: HttpErrorResponse) => {
+        capturedError = err;
+      },
+    });
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/policies`);
+    req.error(new ProgressEvent('error'));
+
+    expect(snackBarSpy.open).toHaveBeenCalledWith(
+      'Tidak dapat terhubung ke server. Periksa koneksi Anda.',
+      'Tutup',
+      { duration: 4000 },
+    );
+    expect(capturedError?.status).toBe(0);
+  });
+
+  it('shows server error notification and rethrows on 5xx responses', () => {
+    let capturedError: HttpErrorResponse | undefined;
+
+    http.get(`${environment.apiUrl}/policies`).subscribe({
+      error: (err: HttpErrorResponse) => {
+        capturedError = err;
+      },
+    });
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/policies`);
+    req.flush(
+      { statusCode: 500, message: 'Internal Server Error' },
+      { status: 500, statusText: 'Internal Server Error' },
+    );
+
+    expect(snackBarSpy.open).toHaveBeenCalledWith(
+      'Terjadi gangguan pada server. Silakan coba lagi nanti.',
+      'Tutup',
+      { duration: 4000 },
+    );
+    expect(capturedError?.status).toBe(500);
+  });
 });

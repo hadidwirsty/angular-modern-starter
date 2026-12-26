@@ -247,4 +247,54 @@ describe('mockApiInterceptor', () => {
       ),
     ).toBeRejectedWith(jasmine.objectContaining({ status: 400 } as Partial<HttpErrorResponse>));
   });
+
+  it('passes through external non-API URLs directly to next handler', async () => {
+    const externalReq = new HttpRequest('GET', 'https://external.example.com/status');
+    const nextSpy = jasmine
+      .createSpy('next')
+      .and.returnValue(of(new HttpResponse({ status: 200 })));
+
+    await firstValueFrom(
+      TestBed.runInInjectionContext(() => mockApiInterceptor(externalReq, nextSpy)),
+    );
+
+    expect(nextSpy).toHaveBeenCalledWith(externalReq);
+  });
+
+  it('filters policies by search query and insuranceType', async () => {
+    const req = new HttpRequest('GET', `${environment.apiUrl}/policies`, {
+      headers: authHeaders,
+      params: new HttpParams().set('search', 'POL-2026-0002').set('insuranceType', 'HEALTH'),
+    });
+
+    const event = await firstValueFrom(
+      TestBed.runInInjectionContext(() =>
+        mockApiInterceptor(req, () => of(new HttpResponse({ status: 404 }))),
+      ),
+    );
+
+    const response = event as HttpResponse<PaginatedResponse<Policy>>;
+    expect(response.status).toBe(200);
+    expect(response.body?.data.length).toBe(1);
+    expect(response.body?.data[0].policyNumber).toBe('POL-2026-0002');
+    expect(response.body?.data[0].insuranceType).toBe('HEALTH');
+  });
+
+  it('filters claims by search query across claimNumber, policyNumber, or claimantName', async () => {
+    const req = new HttpRequest('GET', `${environment.apiUrl}/claims`, {
+      headers: authHeaders,
+      params: new HttpParams().set('search', 'CLM-2026'),
+    });
+
+    const event = await firstValueFrom(
+      TestBed.runInInjectionContext(() =>
+        mockApiInterceptor(req, () => of(new HttpResponse({ status: 404 }))),
+      ),
+    );
+
+    const response = event as HttpResponse<PaginatedResponse<Claim>>;
+    expect(response.status).toBe(200);
+    expect(response.body?.data.length).toBeGreaterThanOrEqual(1);
+    expect(response.body?.data.every((c) => c.claimNumber.includes('CLM-2026'))).toBeTrue();
+  });
 });

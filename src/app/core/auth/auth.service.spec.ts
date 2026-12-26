@@ -76,4 +76,36 @@ describe('AuthService', () => {
     expect(service.isAuthenticated()).toBeFalse();
     expect(service.accessToken()).toBeNull();
   });
+
+  it('restores a valid token from sessionStorage on initialization', () => {
+    const validToken = createDemoJwt({ name: 'Dina Kusuma', role: 'underwriter' });
+    sessionStorage.setItem('insurance_portal_access_token', validToken);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const restoredService = TestBed.inject(AuthService);
+    httpMock = TestBed.inject(HttpTestingController);
+
+    expect(restoredService.isAuthenticated()).toBeTrue();
+    expect(restoredService.accessToken()).toBe(validToken);
+    expect(restoredService.currentUser()?.name).toBe('Dina Kusuma');
+  });
+
+  it('clears expired token from sessionStorage on initialization', () => {
+    const expiredToken = createDemoJwt({}, -120);
+    sessionStorage.setItem('insurance_portal_access_token', expiredToken);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const restoredService = TestBed.inject(AuthService);
+    httpMock = TestBed.inject(HttpTestingController);
+
+    expect(restoredService.isAuthenticated()).toBeFalse();
+    expect(restoredService.accessToken()).toBeNull();
+    expect(sessionStorage.getItem('insurance_portal_access_token')).toBeNull();
+  });
 });
