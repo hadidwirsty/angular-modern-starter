@@ -119,15 +119,16 @@ src/
 
 ## Available Scripts
 
-| Perintah                                              | Kegunaan                                                 |
-| :---------------------------------------------------- | :------------------------------------------------------- |
-| `npm start`                                           | Menjalankan dev server lokal di `http://localhost:4200/` |
-| `npm run build`                                       | Membuat _production build_ di `dist/`                    |
-| `npm run watch`                                       | Build mode development dengan _file watcher_             |
-| `npm test`                                            | Menjalankan unit test Jasmine & Karma (mode watch)       |
-| `npx ng test --watch=false --browsers=ChromeHeadless` | Menjalankan unit test sekali jalan secara _headless_     |
-| `npm run format`                                      | Memformat seluruh file dengan Prettier + Tailwind plugin |
-| `npm run format:check`                                | Memverifikasi konsistensi format kode (cocok untuk CI)   |
+| Perintah                | Kegunaan                                                 |
+| :---------------------- | :------------------------------------------------------- |
+| `npm start`             | Menjalankan dev server lokal di `http://localhost:4200/` |
+| `npm run build`         | Membuat _production build_ di `dist/`                    |
+| `npm run watch`         | Build mode development dengan _file watcher_             |
+| `npm test`              | Menjalankan unit test Jasmine & Karma (mode watch)       |
+| `npm run test:ci`       | Menjalankan unit test sekali jalan secara _headless_     |
+| `npm run test:coverage` | Menjalankan unit test _headless_ dengan laporan coverage |
+| `npm run format`        | Memformat seluruh file dengan Prettier + Tailwind plugin |
+| `npm run format:check`  | Memverifikasi konsistensi format kode (cocok untuk CI)   |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -140,7 +141,7 @@ src/
 - [x] **Fase 3:** Integrasi REST API (`HttpClient`), Functional HTTP Interceptors (`HttpInterceptorFn`), autentikasi token JWT, dan _basic secure coding_.
 - [x] **Fase 4:** Manajemen state reaktif menggunakan Angular Signals (`signal`, `computed`, `toSignal`) + RxJS.
 - [x] **Fase 5:** Reactive Forms dengan validasi bisnis asuransi & UI responsif penuh.
-- [ ] **Fase 6:** Cakupan unit testing komprehensif (Service, Guard, Interceptor, Component) menggunakan Jasmine & Karma.
+- [x] **Fase 6:** Cakupan unit testing komprehensif (Pure Utilities, Validators, Service, Guard, Interceptor, Component) menggunakan Jasmine & Karma dengan skrip CI & coverage.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
